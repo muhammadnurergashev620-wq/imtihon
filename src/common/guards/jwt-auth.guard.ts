@@ -1,22 +1,14 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import type { Request } from 'express';
-import { AccessControlService } from '../../modules/access-control/access-control.service';
+import { Request } from 'express';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
-import { AuthUser, JwtPayload } from '../types/auth-user';
 
-/**
- * Global guard: every route requires a valid Bearer access token unless it is
- * marked with `@Public()`. Loads the user's effective permissions per request so
- * that role/permission changes take effect immediately.
- */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly jwt: JwtService,
-    private readonly accessControl: AccessControlService,
+    private readonly jwtService: JwtService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -24,29 +16,21 @@ export class JwtAuthGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    if (isPublic) return true;
-
-    const request = context.switchToHttp().getRequest<Request & { user?: AuthUser }>();
-    const token = extractBearer(request);
-    if (!token) throw new UnauthorizedException('Missing access token');
-
-    let payload: JwtPayload;
-    try {
-      payload = await this.jwt.verifyAsync<JwtPayload>(token);
-    } catch {
-      throw new UnauthorizedException('Invalid or expired access token');
+    if (isPublic) {
+      return true;
     }
 
-    const user = await this.accessControl.loadAuthUser(payload.sub);
-    if (!user) throw new UnauthorizedException('User no longer exists');
-    request.user = user;
+    const request = context.switchToHttp().getRequest<Request & { user?: unknown }>();
+    const [type, token] = request.headers.authorization?.split(' ') ?? [];
+    if (type !== 'Bearer' || !token) {
+      throw new UnauthorizedException('Token not found');
+    }
+
+    try {
+      request.user = await this.jwtService.verifyAsync(token);
+    } catch {
+      throw new UnauthorizedException('Invalid token');
+    }
     return true;
   }
-}
-
-function extractBearer(request: Request): string | null {
-  const header = request.headers.authorization;
-  if (!header) return null;
-  const [scheme, token] = header.split(' ');
-  return scheme?.toLowerCase() === 'bearer' && token ? token : null;
 }

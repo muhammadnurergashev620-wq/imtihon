@@ -1,0 +1,6 @@
+import { OmitType, PartialType } from '@nestjs/swagger';
+import { CreateWordListDto } from './create-word-list.dto';
+
+export class UpdateWordListDto extends PartialType(
+  OmitType(CreateWordListDto, ['categoryId'] as const),
+) {}

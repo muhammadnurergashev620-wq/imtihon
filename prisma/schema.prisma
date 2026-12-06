@@ -1,7 +1,3 @@
-// Lexicon — multilingual dictionary and vocabulary learning platform.
-// Source of truth: docs/PLAN.md section 3 (no docs/schema.dbml provided).
-// Datasource URL lives in prisma.config.ts (Prisma 7).
-
 generator client {
   provider     = "prisma-client"
   output       = "../src/generated/prisma"
@@ -11,8 +7,6 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-
-// ───────────────────────────── Enums ─────────────────────────────
 
 enum CefrLevel {
   a1
@@ -51,8 +45,6 @@ enum ThesaurusRelationType {
   @@map("thesaurus_relation_type")
 }
 
-// ─────────────────────────── Users & access ───────────────────────────
-
 model User {
   id           Int      @id @default(autoincrement())
   username     String   @unique @db.VarChar(64)
@@ -70,7 +62,6 @@ model User {
   permissions        UserPermission[]
   wordListCategories WordListCategory[]
   wordProgress       UserWordProgress[]
-  refreshTokens      RefreshToken[]
 
   @@map("users")
 }
@@ -170,23 +161,6 @@ model UserPermission {
   @@map("user_permissions")
 }
 
-/// Added table (allowed by spec): hashed, rotating refresh tokens.
-model RefreshToken {
-  id        Int       @id @default(autoincrement())
-  userId    Int       @map("user_id")
-  tokenHash String    @unique @map("token_hash") @db.VarChar(128)
-  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
-  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("refresh_tokens")
-}
-
-// ───────────────────────── Languages & dictionaries ─────────────────────────
-
 model Language {
   id          Int     @id @default(autoincrement())
   title       String  @unique @db.VarChar(64)
@@ -211,7 +185,7 @@ model Dictionary {
   description      String? @db.VarChar
   sourceLanguageId Int     @map("source_language_id")
   targetLanguageId Int     @map("target_language_id")
-  wordCount        Int     @map("word_count")
+  wordCount        Int     @default(0) @map("word_count")
   isActive         Boolean @map("is_active")
 
   sourceLanguage     Language           @relation("DictionarySourceLanguage", fields: [sourceLanguageId], references: [id], onDelete: Restrict)
@@ -231,7 +205,7 @@ model PartOfSpeech {
   title       String  @db.VarChar(64)
   shortTitle  String? @map("short_title") @db.VarChar(16)
   description String? @db.Text
-  position    Int
+  position    Int     @default(1)
 
   language            Language              @relation(fields: [languageId], references: [id], onDelete: Restrict)
   words               Word[]
@@ -275,7 +249,7 @@ model Meaning {
   normalizedValue String?    @map("normalized_value") @db.VarChar
   notes           String?    @db.Text
   cefrLevel       CefrLevel? @map("cefr_level")
-  position        Int
+  position        Int        @default(1)
 
   word              Word              @relation(fields: [wordId], references: [id], onDelete: Cascade)
   translations      Translation[]
@@ -299,7 +273,7 @@ model Translation {
   value           String  @db.VarChar(512)
   normalizedValue String  @map("normalized_value") @db.VarChar(512)
   notes           String? @db.Text
-  position        Int
+  position        Int     @default(1)
 
   dictionary Dictionary @relation(fields: [dictionaryId], references: [id], onDelete: Cascade)
   word       Word       @relation(fields: [wordId], references: [id], onDelete: Cascade)
@@ -346,7 +320,7 @@ model PronunciationCategory {
   languageId  Int     @map("language_id")
   title       String  @db.VarChar(128)
   description String? @db.VarChar
-  position    Int
+  position    Int     @default(1)
 
   language       Language        @relation(fields: [languageId], references: [id], onDelete: Restrict)
   pronunciations Pronunciation[]
@@ -371,15 +345,13 @@ model Pronunciation {
   @@map("pronunciations")
 }
 
-// ─────────────────────── Properties, domains, thesaurus ───────────────────────
-
 model PropertyCategory {
   id                  Int     @id @default(autoincrement())
   languageId          Int     @map("language_id")
   title               String  @db.VarChar(64)
   description         String? @db.Text
   isMutuallyExclusive Boolean @map("is_mutually_exclusive")
-  position            Int
+  position            Int     @default(1)
 
   language      Language              @relation(fields: [languageId], references: [id], onDelete: Restrict)
   properties    Property[]
@@ -395,7 +367,7 @@ model Property {
   categoryId  Int     @map("category_id")
   value       String  @db.VarChar(64)
   description String? @db.Text
-  position    Int
+  position    Int     @default(1)
 
   category PropertyCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   meanings MeaningProperty[]
@@ -435,7 +407,7 @@ model Domain {
   parentId    Int?    @map("parent_id")
   title       String  @db.VarChar(128)
   description String? @db.Text
-  position    Int
+  position    Int     @default(1)
 
   language Language        @relation(fields: [languageId], references: [id], onDelete: Restrict)
   parent   Domain?         @relation("DomainTree", fields: [parentId], references: [id], onDelete: Restrict)
@@ -489,8 +461,6 @@ model RelationRule {
   @@map("relation_rules")
 }
 
-// ─────────────────────────────── Learning ───────────────────────────────
-
 model WordListCategory {
   id           Int     @id @default(autoincrement())
   userId       Int     @map("user_id")
@@ -498,9 +468,9 @@ model WordListCategory {
   parentId     Int?    @map("parent_id")
   title        String  @db.VarChar(128)
   description  String? @db.Text
-  listCount    Int     @map("list_count")
-  wordCount    Int     @map("word_count")
-  position     Int
+  listCount    Int     @default(0) @map("list_count")
+  wordCount    Int     @default(0) @map("word_count")
+  position     Int     @default(1)
 
   user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   dictionary Dictionary         @relation(fields: [dictionaryId], references: [id], onDelete: Restrict)
@@ -519,8 +489,8 @@ model WordList {
   categoryId  Int     @map("category_id")
   title       String  @db.VarChar(128)
   description String? @db.Text
-  wordCount   Int     @map("word_count")
-  position    Int
+  wordCount   Int     @default(0) @map("word_count")
+  position    Int     @default(1)
 
   category WordListCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   items    WordListItem[]
@@ -532,7 +502,7 @@ model WordList {
 model WordListItem {
   wordListId Int @map("word_list_id")
   wordId     Int @map("word_id")
-  position   Int
+  position   Int @default(1)
 
   wordList WordList @relation(fields: [wordListId], references: [id], onDelete: Cascade)
   word     Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)

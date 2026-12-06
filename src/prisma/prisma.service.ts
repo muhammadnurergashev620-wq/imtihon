@@ -1,42 +1,22 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { Prisma, PrismaClient } from '../generated/prisma/client';
-import { AppConfig } from '../config/env.validation';
-
-/**
- * Fields that must never leave the database layer (business rule 13).
- * Code that really needs them (login, refresh) opts in with `omit: { field: false }`.
- */
-export const GLOBAL_OMIT = {
-  user: { password: true },
-  refreshToken: { tokenHash: true },
-} as const satisfies Prisma.GlobalOmitConfig;
-
-export function createPrismaClient(connectionString: string): PrismaClient {
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }), omit: GLOBAL_OMIT });
-}
-
-/** Prisma client or an interactive-transaction client. */
-export type Db = PrismaClient | Prisma.TransactionClient;
+import { PrismaClient } from '../generated/prisma/client';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger(PrismaService.name);
-
-  constructor(config: ConfigService<AppConfig, true>) {
+  constructor(configService: ConfigService) {
     super({
-      adapter: new PrismaPg({ connectionString: config.get('DATABASE_URL', { infer: true }) }),
-      omit: GLOBAL_OMIT,
+      adapter: new PrismaPg({ connectionString: configService.get<string>('databaseUrl') }),
+      omit: { user: { password: true } },
     });
   }
 
-  async onModuleInit(): Promise<void> {
+  async onModuleInit() {
     await this.$connect();
-    this.logger.log('Connected to PostgreSQL');
   }
 
-  async onModuleDestroy(): Promise<void> {
+  async onModuleDestroy() {
     await this.$disconnect();
   }
 }

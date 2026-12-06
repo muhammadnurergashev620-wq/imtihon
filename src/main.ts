@@ -1,18 +1,35 @@
-import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Logger } from 'nestjs-pino';
+import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { AppConfig } from './config/env.validation';
-import { setupApp } from './setup-app';
+import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
 
-async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
-  app.useLogger(app.get(Logger));
-  setupApp(app);
+async function bootstrap() {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  const port = app.get<ConfigService<AppConfig, true>>(ConfigService).get('PORT', { infer: true });
+  app.setGlobalPrefix('api');
+  app.enableCors();
+  app.useStaticAssets('uploads', { prefix: '/uploads' });
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  app.useGlobalFilters(new PrismaExceptionFilter());
+
+  const config = new DocumentBuilder()
+    .setTitle('Lexicon API')
+    .setDescription('Multilingual dictionary and vocabulary learning API')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document, {
+    swaggerOptions: { persistAuthorization: true },
+  });
+
+  const port = app.get(ConfigService).get<number>('port') ?? 3000;
   await app.listen(port);
-  app.get(Logger).log(`Lexicon API on http://localhost:${port}/api/v1 — docs at /api/docs`);
+  console.log(`Server: http://localhost:${port}/api`);
+  console.log(`Swagger: http://localhost:${port}/api/docs`);
 }
 
 void bootstrap();
