@@ -5,7 +5,7 @@ Lexicon API — NestJS 11 + Prisma 7 + PostgreSQL. See `docs/PLAN.md` and `docs/
 ## Commands
 
 ```bash
-docker compose up -d                # PostgreSQL (lexicon_dev + lexicon_test)
+# local PostgreSQL with databases lexicon_dev + lexicon_test (see README)
 pnpm install
 pnpm prisma migrate dev             # apply migrations to lexicon_dev
 pnpm prisma generate                # client is generated to src/generated/prisma (git-ignored)
@@ -15,8 +15,6 @@ pnpm start:dev
 pnpm lint                           # eslint --max-warnings 0
 pnpm typecheck                      # tsc --noEmit
 pnpm build
-pnpm test                           # unit tests (no DB)
-pnpm test:e2e                       # e2e tests; resets lexicon_test via migrate reset
 pnpm counters:recalculate           # recompute word_count / list_count
 ```
 
@@ -31,4 +29,5 @@ pnpm counters:recalculate           # recompute word_count / list_count
 - Every route is protected by default; use `@Public()` to opt out and `@RequirePermissions('resource:action')` to require permissions.
 - Lists return `{ data, meta }` via `paginate()`; sorting fields are whitelisted per DTO.
 - Errors: `{ statusCode, error, message, details?, path, timestamp }` from `AllExceptionsFilter`.
+- No automated tests and no Docker in this project (user decision); verify with lint, typecheck, build and a manual smoke run.
 - Conventional commits, small and per phase. Do not push.

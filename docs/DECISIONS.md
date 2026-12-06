@@ -10,8 +10,9 @@ Choices made without asking, as allowed by the brief. Each entry says what was d
 | D2 | NestJS **11** instead of 12. | NestJS 12 ships ESM-only (`"type": "module"`), which conflicts with Jest/ts-jest and Prisma's CJS client output. The brief allows "11 (or current stable)". |
 | D3 | TypeScript **5.9** pinned (`~5.9.3`). | `typescript@latest` is 7.x (native compiler), which is not yet supported by ts-jest, the Nest CLI or typescript-eslint. |
 | D4 | Prisma **7.10.1** pinned (`~7.10.1`) with the `prisma-client` generator, `moduleFormat = "cjs"`, output `src/generated/prisma` (git-ignored). The datasource URL lives in `prisma.config.ts`, and the client uses `@prisma/adapter-pg`. | Prisma 7 API. `postinstall` runs `prisma generate`. |
-| D5 | PostgreSQL 18 in Docker, published on **127.0.0.1:5433**, with `lexicon_test` created by an init script. | Port 5432 is already used by the host PostgreSQL. |
+| D5 | **No Docker.** The project uses a local PostgreSQL (18) through `DATABASE_URL`; `lexicon_dev` and `lexicon_test` are created once by hand (README). `docker-compose.yml` and the Dockerfile were removed. | User decision (Docker is not needed in this project). |
 | D6 | The global prefix is `/api` with URI versioning (`v1`), so routes are `/api/v1/...` and Swagger is at `/api/docs`. | Matches the brief. |
+| D7 | **No automated tests.** Unit and e2e test suites were written, then removed together with Jest/Supertest. | User decision (tests are not needed in this project). Lint, type-check, build and a manual smoke run against a real database are the checks. |
 
 ## Schema
 

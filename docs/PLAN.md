@@ -59,10 +59,10 @@ Domains: CRUD `/domains` (+ reorder), `GET /meanings/:meaningId/domains`, `PUT/D
 Thesaurus: CRUD `/relation-rules`; `GET/POST /meanings/:meaningId/relations`, `DELETE /meanings/:meaningId/relations/:targetMeaningId/:type`.
 
 Word lists: CRUD `/word-list-categories` (+ reorder), CRUD `/word-lists` (+ reorder),
-`GET/POST /word-lists/:id/items`, `PATCH/DELETE /word-lists/:id/items/:wordId`, reorder.
+`GET/POST /word-lists/:id/items`, `DELETE /word-lists/:id/items/:wordId`, `POST /word-lists/:id/items/reorder`.
 
-Progress: `GET /progress`, `PUT /progress/:wordId`, `DELETE /progress/:wordId` (own);
-`GET /users/:userId/progress` (with permission).
+Progress: `GET /progress`, `GET /progress/summary`, `PUT /progress/:wordId`, `DELETE /progress/:wordId` (own);
+`GET /users/:userId/progress`, `PUT/DELETE /users/:userId/progress/:wordId` (with `progress:manage-any`).
 
 Search: `GET /search?q=&dictionaryId=`. Files: `POST /files/audio`, `POST /files/images`. Health: `GET /health`.
 
@@ -86,12 +86,12 @@ Search: `GET /search?q=&dictionaryId=`. Files: `POST /files/audio`, `POST /files
 
 ## Phases
 
-1. Scaffold, config, Docker, Prisma schema, first migration, health, error handling
+1. Scaffold, config, Prisma schema, first migration, health, error handling
 2. Auth, users, access control
 3. Languages, dictionaries, grammar
 4. Words and all word content, pronunciations, uploads
 5. Domains, thesaurus
 6. Word lists, progress
-7. Search, demo seed (uz, en, ru; one en→uz dictionary), e2e tests, README
+7. Search, demo seed (uz, en, ru; one en→uz dictionary), README
 
-Each phase ends with: `pnpm lint && pnpm typecheck && pnpm build && pnpm test` (+ `pnpm test:e2e` once DB is available), then a commit.
+Each phase ends with: `pnpm lint && pnpm typecheck && pnpm build`, then a commit. The project has no automated tests (user decision, see DECISIONS D7).
