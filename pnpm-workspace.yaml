@@ -1,0 +1,10 @@
+fetchTimeout: 300000
+fetchRetries: 5
+networkConcurrency: 8
+allowBuilds:
+  argon2: true
+  '@prisma/engines': true
+  prisma: true
+  '@nestjs/core': true
+  '@scarf/scarf': false
+  esbuild: true
