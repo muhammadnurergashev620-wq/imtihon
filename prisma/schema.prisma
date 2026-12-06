@@ -1,11 +1,20 @@
 generator client {
   provider     = "prisma-client"
-  output       = "../src/generated/prisma"
+  output       = "../generated/prisma"
   moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Roles {
+  SUPERADMIN
+  ADMIN
+  TEACHER
+  STUDENT
+
+  @@map("roles_enum")
 }
 
 enum CefrLevel {
@@ -54,6 +63,7 @@ model User {
   gender       Gender
   birthDate    DateTime @map("birth_date") @db.Date
   password     String   @db.VarChar(128)
+  role         Roles    @default(STUDENT)
 
   phoneNumbers       PhoneNumber[]
   student            Student?

@@ -25,10 +25,13 @@
     "types": [
       "node"
     ],
-    "isolatedModules": true
+    "isolatedModules": true,
+    "rootDir": "."
   },
   "include": [
     "src/**/*",
+    "generated/**/*",
+    "prisma/seed.ts",
     "prisma.config.ts"
   ],
   "exclude": [
