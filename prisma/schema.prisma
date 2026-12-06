@@ -63,14 +63,14 @@ model User {
   birthDate    DateTime @map("birth_date") @db.Date
   password     String   @db.VarChar(128)
 
-  phoneNumbers        PhoneNumber[]
-  student             Student?
-  teacher             Teacher?
-  roles               UserRole[]
-  permissions         UserPermission[]
-  wordListCategories  WordListCategory[]
-  wordProgress        UserWordProgress[]
-  refreshTokens       RefreshToken[]
+  phoneNumbers       PhoneNumber[]
+  student            Student?
+  teacher            Teacher?
+  roles              UserRole[]
+  permissions        UserPermission[]
+  wordListCategories WordListCategory[]
+  wordProgress       UserWordProgress[]
+  refreshTokens      RefreshToken[]
 
   @@map("users")
 }
@@ -119,12 +119,12 @@ model Role {
 }
 
 model Permission {
-  id              Int     @id @default(autoincrement())
-  resource        String  @db.VarChar(32)
-  action          String  @db.VarChar(32)
-  description     String? @db.VarChar
-  isTeacherOnly   Boolean @map("is_teacher_only")
-  isStudentOnly   Boolean @map("is_student_only")
+  id            Int     @id @default(autoincrement())
+  resource      String  @db.VarChar(32)
+  action        String  @db.VarChar(32)
+  description   String? @db.VarChar
+  isTeacherOnly Boolean @map("is_teacher_only")
+  isStudentOnly Boolean @map("is_student_only")
 
   roles RolePermission[]
   users UserPermission[]
@@ -194,13 +194,13 @@ model Language {
   shortCode   String  @unique @map("short_code") @db.VarChar(8)
   isRtl       Boolean @map("is_rtl")
 
-  sourceDictionaries       Dictionary[]              @relation("DictionarySourceLanguage")
-  targetDictionaries       Dictionary[]              @relation("DictionaryTargetLanguage")
-  partsOfSpeech            PartOfSpeech[]
-  pronunciationCategories  PronunciationCategory[]
-  propertyCategories       PropertyCategory[]
-  domains                  Domain[]
-  relationRules            RelationRule[]
+  sourceDictionaries      Dictionary[]            @relation("DictionarySourceLanguage")
+  targetDictionaries      Dictionary[]            @relation("DictionaryTargetLanguage")
+  partsOfSpeech           PartOfSpeech[]
+  pronunciationCategories PronunciationCategory[]
+  propertyCategories      PropertyCategory[]
+  domains                 Domain[]
+  relationRules           RelationRule[]
 
   @@map("languages")
 }
@@ -233,11 +233,11 @@ model PartOfSpeech {
   description String? @db.Text
   position    Int
 
-  language                Language                @relation(fields: [languageId], references: [id], onDelete: Restrict)
-  words                   Word[]
-  propertyCategories      PosPropertyCategory[]
-  sourceRelationRules     RelationRule[]          @relation("RelationRuleSourcePos")
-  targetRelationRules     RelationRule[]          @relation("RelationRuleTargetPos")
+  language            Language              @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  words               Word[]
+  propertyCategories  PosPropertyCategory[]
+  sourceRelationRules RelationRule[]        @relation("RelationRuleSourcePos")
+  targetRelationRules RelationRule[]        @relation("RelationRuleTargetPos")
 
   @@unique([languageId, title])
   @@index([languageId])
@@ -263,6 +263,7 @@ model Word {
   @@index([dictionaryId])
   @@index([partOfSpeechId])
   @@index([normalizedValue])
+  @@index([normalizedValue(ops: raw("gin_trgm_ops"))], type: Gin, map: "words_normalized_value_trgm_idx")
   @@map("words")
 }
 
@@ -276,16 +277,17 @@ model Meaning {
   cefrLevel       CefrLevel? @map("cefr_level")
   position        Int
 
-  word             Word              @relation(fields: [wordId], references: [id], onDelete: Cascade)
-  translations     Translation[]
-  examples         Example[]
-  collocations     Collocation[]
-  properties       MeaningProperty[]
-  domains          MeaningDomain[]
+  word              Word              @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  translations      Translation[]
+  examples          Example[]
+  collocations      Collocation[]
+  properties        MeaningProperty[]
+  domains           MeaningDomain[]
   outgoingRelations MeaningRelation[] @relation("MeaningRelationSource")
   incomingRelations MeaningRelation[] @relation("MeaningRelationTarget")
 
   @@index([wordId])
+  @@index([normalizedValue(ops: raw("gin_trgm_ops"))], type: Gin, map: "meanings_normalized_value_trgm_idx")
   @@map("meanings")
 }
 
@@ -307,6 +309,7 @@ model Translation {
   @@index([wordId])
   @@index([meaningId])
   @@index([normalizedValue])
+  @@index([normalizedValue(ops: raw("gin_trgm_ops"))], type: Gin, map: "translations_normalized_value_trgm_idx")
   @@map("translations")
 }
 
@@ -334,6 +337,7 @@ model Collocation {
 
   @@index([meaningId])
   @@index([normalizedValue])
+  @@index([normalizedValue(ops: raw("gin_trgm_ops"))], type: Gin, map: "collocations_normalized_value_trgm_idx")
   @@map("collocations")
 }
 
@@ -469,11 +473,11 @@ model MeaningRelation {
 }
 
 model RelationRule {
-  id                    Int                   @id @default(autoincrement())
-  languageId            Int                   @map("language_id")
-  sourcePartOfSpeechId  Int                   @map("source_part_of_speech_id")
-  targetPartOfSpeechId  Int                   @map("target_part_of_speech_id")
-  relationType          ThesaurusRelationType @map("relation_type")
+  id                   Int                   @id @default(autoincrement())
+  languageId           Int                   @map("language_id")
+  sourcePartOfSpeechId Int                   @map("source_part_of_speech_id")
+  targetPartOfSpeechId Int                   @map("target_part_of_speech_id")
+  relationType         ThesaurusRelationType @map("relation_type")
 
   language           Language     @relation(fields: [languageId], references: [id], onDelete: Restrict)
   sourcePartOfSpeech PartOfSpeech @relation("RelationRuleSourcePos", fields: [sourcePartOfSpeechId], references: [id], onDelete: Cascade)
