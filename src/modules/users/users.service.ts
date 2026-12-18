@@ -22,6 +22,9 @@ export class UsersService {
     const role = dto.role ?? Roles.STUDENT;
     const centerId = dto.centerId ?? null;
     this.checkCanSetRole(actor, role);
+    if (role === Roles.ADMIN) {
+      await this.checkAdminCenter(centerId);
+    }
 
     const exists = await this.db.user.findUnique({ where: { username: dto.username } });
     if (exists) {
@@ -87,6 +90,13 @@ export class UsersService {
 
     if (dto.role) {
       this.checkCanSetRole(actor, dto.role);
+    }
+    const isAdmin = (dto.role ?? user.role) === Roles.ADMIN;
+    if (isAdmin && dto.centerId !== undefined && actor.role !== Roles.SUPERADMIN) {
+      throw new ForbiddenException('Only a super admin can attach an admin to a learning center');
+    }
+    if (isAdmin && (dto.role !== undefined || dto.centerId !== undefined)) {
+      await this.checkAdminCenter(dto.centerId !== undefined ? dto.centerId : user.centerId);
     }
 
     return this.db.user.update({
@@ -171,9 +181,23 @@ export class UsersService {
     }
   }
 
+  /** An ADMIN always belongs to one learning center: its statistics are all the admin sees. */
+  private async checkAdminCenter(centerId: number | null | undefined) {
+    if (!centerId) {
+      throw new BadRequestException('Choose a learning center for the admin');
+    }
+    const center = await this.db.learningCenter.findUnique({ where: { id: centerId } });
+    if (!center) {
+      throw new BadRequestException('Learning center not found');
+    }
+  }
+
   private checkCanChange(actor: RequestUser, targetRole: string) {
     if (targetRole === String(Roles.SUPERADMIN) && actor.role !== Roles.SUPERADMIN) {
       throw new ForbiddenException('Only a super admin can change a super admin');
+    }
+    if (targetRole === String(Roles.ADMIN) && actor.role !== Roles.SUPERADMIN) {
+      throw new ForbiddenException('Only a super admin can change an admin');
     }
   }
 }

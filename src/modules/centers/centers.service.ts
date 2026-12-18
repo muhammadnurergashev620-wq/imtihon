@@ -1,5 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client';
+import { adminCenterId } from '../../common/access/center-scope';
+import { RequestUser } from '../../common/decorator/current-user.decorator';
 import { Roles } from '../../common/enum';
 import { PrismaService } from '../../config/database/prisma.service';
 import { CreateCenterDto } from './dto/create-center.dto';
@@ -14,11 +16,13 @@ export class CentersService {
     return this.db.learningCenter.create({ data: dto });
   }
 
-  async findAll(query: QueryCenterDto) {
+  /** SUPERADMIN sees every center, an ADMIN only their own one. */
+  async findAll(actor: RequestUser, query: QueryCenterDto) {
     const { page, limit } = query;
-    const where: Prisma.LearningCenterWhereInput = query.search
-      ? { name: { contains: query.search, mode: 'insensitive' } }
-      : {};
+    const where: Prisma.LearningCenterWhereInput = {
+      id: adminCenterId(actor),
+      name: query.search ? { contains: query.search, mode: 'insensitive' } : undefined,
+    };
     const [centers, total] = await this.db.$transaction([
       this.db.learningCenter.findMany({
         where,

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { Prisma } from '../../../generated/prisma/client';
 import { RequestUser } from '../../common/decorator/current-user.decorator';
 import { Roles } from '../../common/enum';
+import { adminCenterId, checkCenterAccess } from '../../common/access/center-scope';
 import { PrismaService } from '../../config/database/prisma.service';
 import { QueryStatsDto } from './dto/query-stats.dto';
 
@@ -44,11 +45,13 @@ function countByDay(days: string[], dates: Date[]) {
 export class StatsService {
   constructor(private readonly db: PrismaService) {}
 
-  overview(query: QueryStatsDto) {
-    return this.buildOverview(query.centerId, query);
+  /** SUPERADMIN: whole system or ?centerId. ADMIN: always their own center. */
+  overview(actor: RequestUser, query: QueryStatsDto) {
+    return this.buildOverview(adminCenterId(actor) ?? query.centerId, query);
   }
 
-  async centerStats(id: number, query: QueryStatsDto) {
+  async centerStats(actor: RequestUser, id: number, query: QueryStatsDto) {
+    checkCenterAccess(actor, id);
     const center = await this.db.learningCenter.findUnique({ where: { id } });
     if (!center) {
       throw new NotFoundException('Center not found');
@@ -65,6 +68,9 @@ export class StatsService {
     const where: Prisma.UserWhereInput = { id, role: Roles.STUDENT };
     if (actor.role === Roles.TEACHER) {
       where.centerId = actor.centerId ?? -1;
+    }
+    if (actor.role === Roles.ADMIN) {
+      where.centerId = adminCenterId(actor);
     }
     const student = await this.db.user.findFirst({ where });
     if (!student) {

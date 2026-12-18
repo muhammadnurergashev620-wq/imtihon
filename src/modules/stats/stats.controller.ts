@@ -17,14 +17,18 @@ export class StatsController {
 
   @AccessRoles(Roles.ADMIN)
   @Get('overview')
-  overview(@Query() query: QueryStatsDto) {
-    return this.statsService.overview(query);
+  overview(@CurrentUser() actor: RequestUser, @Query() query: QueryStatsDto) {
+    return this.statsService.overview(actor, query);
   }
 
   @AccessRoles(Roles.ADMIN)
   @Get('centers/:id')
-  centerStats(@Param('id', ParseIntPipe) id: number, @Query() query: QueryStatsDto) {
-    return this.statsService.centerStats(id, query);
+  centerStats(
+    @CurrentUser() actor: RequestUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Query() query: QueryStatsDto,
+  ) {
+    return this.statsService.centerStats(actor, id, query);
   }
 
   @Get('me')

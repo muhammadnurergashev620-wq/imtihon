@@ -64,19 +64,26 @@ The panels store their tokens under different keys: `tilmoch_user_token` and `ti
 
 | Role | Panel | Can do |
 |---|---|---|
-| SUPERADMIN | admin | everything; the only one who can change another SUPERADMIN |
-| ADMIN | admin | dictionary data, all users (TEACHER/STUDENT, optional center), centers, roles/permissions, all stats. Only SUPERADMIN can create an ADMIN |
+| SUPERADMIN | admin | everything; creates, changes and deletes centers and ADMINs and attaches each ADMIN to a center |
+| ADMIN | admin | dictionary data, users (TEACHER/STUDENT), roles/permissions; statistics and center pages **only of its own center** |
 | TEACHER | admin + user | dictionary data (write), own students' stats (`/stats/teachers/me`) |
 | STUDENT | user | search, word page, own lists, progress and stats |
 
-Learning centers have no admin of their own: centers group teachers and students for filters and stats, and only SUPERADMIN/ADMIN manage them. A TEACHER sees only the students of its own center (same `centerId`).
+Every ADMIN belongs to exactly one learning center (`users.center_id`), set by SUPERADMIN (`POST /users` with `role: ADMIN` requires `centerId`; `PATCH /users/:id { centerId }` moves it). For an ADMIN:
+
+- `GET /stats/overview` always returns its own center (`?centerId` is ignored); `GET /stats/centers/:id` and `GET /stats/students/:id` work only for its center;
+- `GET /centers` lists only its center; `GET /centers/:id` and `/centers/:id/teachers|students|admins` return 403 for other centers;
+- `POST|PATCH|DELETE /centers` are SUPERADMIN only, and only SUPERADMIN can change, block or delete an ADMIN;
+- an ADMIN without a center gets 403 on statistics and centers.
+
+The center is read from the database on every request, so a new center applies without logging in again. A TEACHER sees only the students of its own center (same `centerId`).
 
 | Resources | Read | Write |
 |---|---|---|
 | languages, dictionaries, parts-of-speech, domains, words (`GET /`, `GET /:id`, `GET /words/:id/full`) | public | ADMIN, TEACHER |
 | other dictionary resources | any signed-in user | ADMIN, TEACHER |
 | users | ADMIN | ADMIN |
-| centers, stats (except `/stats/me`, `/stats/teachers/me`) | ADMIN | ADMIN |
+| centers, stats (except `/stats/me`, `/stats/teachers/me`) | SUPERADMIN; ADMIN own center only | SUPERADMIN |
 | roles, permissions, phone-numbers, students, teachers | ADMIN | ADMIN |
 | word-list-categories, word-lists, progress | own data only | own data only |
 

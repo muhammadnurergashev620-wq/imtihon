@@ -11,6 +11,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { checkCenterAccess } from '../../common/access/center-scope';
+import { CurrentUser, type RequestUser } from '../../common/decorator/current-user.decorator';
 import { AccessRoles } from '../../common/decorator/roles.decorator';
 import { Roles } from '../../common/enum';
 import { AuthGuard } from '../../common/guard/jwt-auth.guard';
@@ -28,21 +30,24 @@ import { UpdateCenterDto } from './dto/update-center.dto';
 export class CentersController {
   constructor(private readonly centersService: CentersService) {}
 
+  @AccessRoles(Roles.SUPERADMIN)
   @Post()
   create(@Body() dto: CreateCenterDto) {
     return this.centersService.create(dto);
   }
 
   @Get()
-  findAll(@Query() query: QueryCenterDto) {
-    return this.centersService.findAll(query);
+  findAll(@CurrentUser() actor: RequestUser, @Query() query: QueryCenterDto) {
+    return this.centersService.findAll(actor, query);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  findOne(@CurrentUser() actor: RequestUser, @Param('id', ParseIntPipe) id: number) {
+    checkCenterAccess(actor, id);
     return this.centersService.findOne(id);
   }
 
+  @AccessRoles(Roles.SUPERADMIN)
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -51,6 +56,7 @@ export class CentersController {
     return this.centersService.update(id, dto);
   }
 
+  @AccessRoles(Roles.SUPERADMIN)
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.centersService.remove(id);
@@ -58,25 +64,31 @@ export class CentersController {
 
   @Get(':id/teachers')
   findTeachers(
+    @CurrentUser() actor: RequestUser,
     @Param('id', ParseIntPipe) id: number,
     @Query() query: QueryCenterDto,
   ) {
+    checkCenterAccess(actor, id);
     return this.centersService.findMembers(id, Roles.TEACHER, query);
   }
 
   @Get(':id/students')
   findStudents(
+    @CurrentUser() actor: RequestUser,
     @Param('id', ParseIntPipe) id: number,
     @Query() query: QueryCenterDto,
   ) {
+    checkCenterAccess(actor, id);
     return this.centersService.findMembers(id, Roles.STUDENT, query);
   }
 
   @Get(':id/admins')
   findAdmins(
+    @CurrentUser() actor: RequestUser,
     @Param('id', ParseIntPipe) id: number,
     @Query() query: QueryCenterDto,
   ) {
+    checkCenterAccess(actor, id);
     return this.centersService.findMembers(id, Roles.ADMIN, query);
   }
 }
