@@ -11,6 +11,7 @@ datasource db {
 enum Roles {
   SUPERADMIN
   ADMIN
+  CENTER_ADMIN
   TEACHER
   STUDENT
 
@@ -48,23 +49,37 @@ enum ThesaurusRelationType {
   antonym
   hypernym
   hyponym
-  meronym
-  holonym
+  partMeronym
+  memberMeronym
+  substanceMeronym
+  partHolonym
+  memberHolonym
+  substanceHolonym
+  troponym
+  causeOf
+  entails
+  seeAlso
 
   @@map("thesaurus_relation_type")
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  username     String   @unique @db.VarChar(64)
-  firstName    String   @map("first_name") @db.VarChar(32)
-  lastName     String   @map("last_name") @db.VarChar(32)
-  profileImage String?  @map("profile_image") @db.VarChar(256)
+  id           Int       @id @default(autoincrement())
+  username     String    @unique @db.VarChar(64)
+  firstName    String    @map("first_name") @db.VarChar(32)
+  lastName     String    @map("last_name") @db.VarChar(32)
+  profileImage String?   @map("profile_image") @db.VarChar(256)
   gender       Gender
-  birthDate    DateTime @map("birth_date") @db.Date
-  password     String   @db.VarChar(128)
-  role         Roles    @default(STUDENT)
+  birthDate    DateTime  @map("birth_date") @db.Date
+  password     String    @db.VarChar(128)
+  role         Roles     @default(STUDENT)
+  centerId     Int?      @map("center_id")
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  center             LearningCenter?    @relation(fields: [centerId], references: [id], onDelete: Restrict)
   phoneNumbers       PhoneNumber[]
   student            Student?
   teacher            Teacher?
@@ -72,8 +87,26 @@ model User {
   permissions        UserPermission[]
   wordListCategories WordListCategory[]
   wordProgress       UserWordProgress[]
+  studyEvents        StudyEvent[]
 
+  @@index([centerId, role])
   @@map("users")
+}
+
+model LearningCenter {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(128)
+  description String?  @db.Text
+  address     String?  @db.VarChar(256)
+  phone       String?  @db.VarChar(32)
+  logo        String?  @db.VarChar(256)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  users User[]
+
+  @@map("learning_centers")
 }
 
 model PhoneNumber {
@@ -198,6 +231,8 @@ model Dictionary {
   wordCount        Int     @default(0) @map("word_count")
   isActive         Boolean @map("is_active")
 
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   sourceLanguage     Language           @relation("DictionarySourceLanguage", fields: [sourceLanguageId], references: [id], onDelete: Restrict)
   targetLanguage     Language           @relation("DictionaryTargetLanguage", fields: [targetLanguageId], references: [id], onDelete: Restrict)
   words              Word[]
@@ -235,6 +270,8 @@ model Word {
   value           String @db.VarChar(128)
   normalizedValue String @map("normalized_value") @db.VarChar(128)
 
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   dictionary     Dictionary         @relation(fields: [dictionaryId], references: [id], onDelete: Restrict)
   partOfSpeech   PartOfSpeech       @relation(fields: [partOfSpeechId], references: [id], onDelete: Restrict)
   meanings       Meaning[]
@@ -242,6 +279,7 @@ model Word {
   pronunciations Pronunciation[]
   listItems      WordListItem[]
   progress       UserWordProgress[]
+  studyEvents    StudyEvent[]
 
   @@unique([dictionaryId, partOfSpeechId, normalizedValue])
   @@index([dictionaryId])
@@ -261,6 +299,8 @@ model Meaning {
   cefrLevel       CefrLevel? @map("cefr_level")
   position        Int        @default(1)
 
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   word              Word              @relation(fields: [wordId], references: [id], onDelete: Cascade)
   translations      Translation[]
   examples          Example[]
@@ -285,6 +325,8 @@ model Translation {
   notes           String? @db.Text
   position        Int     @default(1)
 
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   dictionary Dictionary @relation(fields: [dictionaryId], references: [id], onDelete: Cascade)
   word       Word       @relation(fields: [wordId], references: [id], onDelete: Cascade)
   meaning    Meaning    @relation(fields: [meaningId], references: [id], onDelete: Cascade)
@@ -482,6 +524,8 @@ model WordListCategory {
   wordCount    Int     @default(0) @map("word_count")
   position     Int     @default(1)
 
+  createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   dictionary Dictionary         @relation(fields: [dictionaryId], references: [id], onDelete: Restrict)
   parent     WordListCategory?  @relation("WordListCategoryTree", fields: [parentId], references: [id], onDelete: Cascade)
@@ -502,8 +546,10 @@ model WordList {
   wordCount   Int     @default(0) @map("word_count")
   position    Int     @default(1)
 
-  category WordListCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  items    WordListItem[]
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  category  WordListCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  items     WordListItem[]
 
   @@index([categoryId])
   @@map("word_lists")
@@ -527,10 +573,27 @@ model UserWordProgress {
   wordId Int            @map("word_id")
   status LearningStatus @default(new)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word      Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
 
   @@id([userId, wordId])
   @@index([wordId])
   @@map("user_word_progress")
+}
+
+model StudyEvent {
+  id         Int             @id @default(autoincrement())
+  userId     Int             @map("user_id")
+  wordId     Int             @map("word_id")
+  fromStatus LearningStatus? @map("from_status")
+  toStatus   LearningStatus  @map("to_status")
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([wordId])
+  @@map("study_events")
 }

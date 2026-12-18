@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Public } from '../../common/decorator/public.decorator';
 import { AccessRoles } from '../../common/decorator/roles.decorator';
 import { Roles } from '../../common/enum';
 import { AuthGuard } from '../../common/guard/jwt-auth.guard';
@@ -33,16 +34,19 @@ export class WordsController {
     return this.wordsService.create(dto);
   }
 
+  @Public()
   @Get()
   findAll(@Query() query: QueryWordDto) {
     return this.wordsService.findAll(query);
   }
 
+  @Public()
   @Get(':id/full')
   findFull(@Param('id', ParseIntPipe) id: number) {
     return this.wordsService.findFull(id);
   }
 
+  @Public()
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.wordsService.findOne(id);

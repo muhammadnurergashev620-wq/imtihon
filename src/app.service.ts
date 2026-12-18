@@ -1,6 +1,7 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filter/all-exception.filter';
 import { env } from './config';
@@ -11,7 +12,8 @@ export class App {
     const PORT = env.PORT;
 
     app.setGlobalPrefix('api');
-    app.enableCors();
+    app.use(helmet());
+    app.enableCors({ origin: env.CORS_ORIGINS });
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     app.useGlobalFilters(new AllExceptionsFilter());
 

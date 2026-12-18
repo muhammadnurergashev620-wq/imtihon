@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class QueryWordDto {
   @ApiPropertyOptional({ example: 1 })
@@ -28,4 +28,9 @@ export class QueryWordDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @ApiPropertyOptional({ enum: ['id', 'newest'], example: 'newest' })
+  @IsOptional()
+  @IsIn(['id', 'newest'])
+  sort?: 'id' | 'newest';
 }

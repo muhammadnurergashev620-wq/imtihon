@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { Roles } from '../../../common/enum';
 
 export class QueryUserDto {
@@ -23,4 +23,15 @@ export class QueryUserDto {
   @IsOptional()
   @IsEnum(Roles)
   role?: Roles;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  centerId?: number;
+
+  @ApiPropertyOptional({ example: 'ali' })
+  @IsOptional()
+  @IsString()
+  search?: string;
 }

@@ -32,7 +32,7 @@ export class WordsService {
         where,
         skip: (page - 1) * limit,
         take: limit,
-        orderBy: { id: 'asc' },
+        orderBy: query.sort === 'newest' ? { createdAt: 'desc' } : { id: 'asc' },
       }),
       this.db.word.count({ where }),
     ]);

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from './config/database/prisma.module';
 import { LanguagesModule } from './modules/languages/languages.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -25,9 +26,12 @@ import { MeaningRelationsModule } from './modules/meaning-relations/meaning-rela
 import { WordListCategoriesModule } from './modules/word-list-categories/word-list-categories.module';
 import { WordListsModule } from './modules/word-lists/word-lists.module';
 import { ProgressModule } from './modules/progress/progress.module';
+import { CentersModule } from './modules/centers/centers.module';
+import { StatsModule } from './modules/stats/stats.module';
 
 @Module({
   imports: [
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
     PrismaModule,
     LanguagesModule,
     AuthModule,
@@ -54,6 +58,8 @@ import { ProgressModule } from './modules/progress/progress.module';
     WordListCategoriesModule,
     WordListsModule,
     ProgressModule,
+    CentersModule,
+    StatsModule,
   ],
 })
 export class AppModule {}
