@@ -25,6 +25,7 @@ import { RelationRulesModule } from './modules/relation-rules/relation-rules.mod
 import { MeaningRelationsModule } from './modules/meaning-relations/meaning-relations.module';
 import { WordListCategoriesModule } from './modules/word-list-categories/word-list-categories.module';
 import { WordListsModule } from './modules/word-lists/word-lists.module';
+import { SystemWordListsModule } from './modules/system-word-lists/system-word-lists.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { CentersModule } from './modules/centers/centers.module';
 import { StatsModule } from './modules/stats/stats.module';
@@ -57,6 +58,7 @@ import { StatsModule } from './modules/stats/stats.module';
     MeaningRelationsModule,
     WordListCategoriesModule,
     WordListsModule,
+    SystemWordListsModule,
     ProgressModule,
     CentersModule,
     StatsModule,

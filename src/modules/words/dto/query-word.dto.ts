@@ -26,6 +26,18 @@ export class QueryWordDto {
 
   @ApiPropertyOptional()
   @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  partOfSpeechId?: number;
+
+  @ApiPropertyOptional({ description: 'Words with at least one meaning in this domain' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  domainId?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
   search?: string;
 

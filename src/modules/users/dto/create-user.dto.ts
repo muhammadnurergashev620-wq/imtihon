@@ -53,11 +53,11 @@ export class CreateUserDto {
   password!: string;
 
   @ApiPropertyOptional({
-    enum: [Roles.ADMIN, Roles.CENTER_ADMIN, Roles.TEACHER, Roles.STUDENT],
+    enum: [Roles.ADMIN, Roles.TEACHER, Roles.STUDENT],
     example: Roles.TEACHER,
   })
   @IsOptional()
-  @IsIn([Roles.ADMIN, Roles.CENTER_ADMIN, Roles.TEACHER, Roles.STUDENT])
+  @IsIn([Roles.ADMIN, Roles.TEACHER, Roles.STUDENT])
   role?: Roles;
 
   @ApiPropertyOptional({ example: 1 })

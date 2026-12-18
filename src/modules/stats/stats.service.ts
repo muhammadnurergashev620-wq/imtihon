@@ -44,15 +44,11 @@ function countByDay(days: string[], dates: Date[]) {
 export class StatsService {
   constructor(private readonly db: PrismaService) {}
 
-  overview(actor: RequestUser, query: QueryStatsDto) {
-    const centerId = actor.role === Roles.CENTER_ADMIN ? (actor.centerId ?? -1) : query.centerId;
-    return this.buildOverview(centerId, query);
+  overview(query: QueryStatsDto) {
+    return this.buildOverview(query.centerId, query);
   }
 
-  async centerStats(actor: RequestUser, id: number, query: QueryStatsDto) {
-    if (actor.role === Roles.CENTER_ADMIN && actor.centerId !== id) {
-      throw new NotFoundException('Center not found');
-    }
+  async centerStats(id: number, query: QueryStatsDto) {
     const center = await this.db.learningCenter.findUnique({ where: { id } });
     if (!center) {
       throw new NotFoundException('Center not found');
@@ -67,7 +63,7 @@ export class StatsService {
 
   async studentById(actor: RequestUser, id: number) {
     const where: Prisma.UserWhereInput = { id, role: Roles.STUDENT };
-    if (actor.role === Roles.TEACHER || actor.role === Roles.CENTER_ADMIN) {
+    if (actor.role === Roles.TEACHER) {
       where.centerId = actor.centerId ?? -1;
     }
     const student = await this.db.user.findFirst({ where });

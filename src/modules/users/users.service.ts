@@ -14,25 +14,14 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { QueryUserDto } from './dto/query-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
-const CENTER_ROLES = [Roles.TEACHER, Roles.STUDENT];
-
 @Injectable()
 export class UsersService {
   constructor(private readonly db: PrismaService) {}
 
   async create(actor: RequestUser, dto: CreateUserDto) {
     const role = dto.role ?? Roles.STUDENT;
-    let centerId = dto.centerId ?? null;
-
-    if (actor.role === Roles.CENTER_ADMIN) {
-      if (!CENTER_ROLES.includes(role)) {
-        throw new ForbiddenException('Center admin can create only teachers and students');
-      }
-      centerId = actor.centerId;
-    }
-    if (role === Roles.CENTER_ADMIN && !centerId) {
-      throw new BadRequestException('centerId is required for a center admin');
-    }
+    const centerId = dto.centerId ?? null;
+    this.checkCanSetRole(actor, role);
 
     const exists = await this.db.user.findUnique({ where: { username: dto.username } });
     if (exists) {
@@ -60,7 +49,6 @@ export class UsersService {
     const where: Prisma.UserWhereInput = {
       role: query.role,
       centerId: query.centerId,
-      ...this.scope(actor),
     };
     if (query.search) {
       where.OR = [
@@ -84,7 +72,7 @@ export class UsersService {
 
   async findOne(actor: RequestUser, id: number) {
     const user = await this.db.user.findFirst({
-      where: { id, ...this.scope(actor) },
+      where: { id },
       include: { phoneNumbers: true, student: true, teacher: true, center: true },
     });
     if (!user) {
@@ -97,19 +85,14 @@ export class UsersService {
     const user = await this.findOne(actor, id);
     this.checkCanChange(actor, user.role);
 
-    let centerId = dto.centerId;
-    if (actor.role === Roles.CENTER_ADMIN) {
-      if (dto.role && !CENTER_ROLES.includes(dto.role)) {
-        throw new ForbiddenException('Center admin can set only teacher or student role');
-      }
-      centerId = undefined;
+    if (dto.role) {
+      this.checkCanSetRole(actor, dto.role);
     }
 
     return this.db.user.update({
       where: { id },
       data: {
         ...dto,
-        centerId,
         birthDate: dto.birthDate ? new Date(dto.birthDate) : undefined,
         password: dto.password ? await Crypt.hash(dto.password) : undefined,
       },
@@ -182,11 +165,10 @@ export class UsersService {
     });
   }
 
-  private scope(actor: RequestUser): Prisma.UserWhereInput {
-    if (actor.role === Roles.CENTER_ADMIN) {
-      return { centerId: actor.centerId ?? -1, role: { in: CENTER_ROLES } };
+  private checkCanSetRole(actor: RequestUser, role: Roles) {
+    if (role === Roles.ADMIN && actor.role !== Roles.SUPERADMIN) {
+      throw new ForbiddenException('Only a super admin can create admins');
     }
-    return {};
   }
 
   private checkCanChange(actor: RequestUser, targetRole: string) {

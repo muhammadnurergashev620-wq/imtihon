@@ -11,7 +11,6 @@ datasource db {
 enum Roles {
   SUPERADMIN
   ADMIN
-  CENTER_ADMIN
   TEACHER
   STUDENT
 
@@ -514,19 +513,23 @@ model RelationRule {
 }
 
 model WordListCategory {
-  id           Int     @id @default(autoincrement())
-  userId       Int     @map("user_id")
-  dictionaryId Int     @map("dictionary_id")
-  parentId     Int?    @map("parent_id")
-  title        String  @db.VarChar(128)
-  description  String? @db.Text
-  listCount    Int     @default(0) @map("list_count")
-  wordCount    Int     @default(0) @map("word_count")
-  position     Int     @default(1)
+  id           Int        @id @default(autoincrement())
+  userId       Int?       @map("user_id")
+  dictionaryId Int        @map("dictionary_id")
+  parentId     Int?       @map("parent_id")
+  isSystem     Boolean    @default(false) @map("is_system")
+  slug         String?    @unique @db.VarChar(64)
+  icon         String?    @db.VarChar(16)
+  cefrLevel    CefrLevel? @map("cefr_level")
+  title        String     @db.VarChar(128)
+  description  String?    @db.Text
+  listCount    Int        @default(0) @map("list_count")
+  wordCount    Int        @default(0) @map("word_count")
+  position     Int        @default(1)
 
   createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
   dictionary Dictionary         @relation(fields: [dictionaryId], references: [id], onDelete: Restrict)
   parent     WordListCategory?  @relation("WordListCategoryTree", fields: [parentId], references: [id], onDelete: Cascade)
   children   WordListCategory[] @relation("WordListCategoryTree")
@@ -535,23 +538,30 @@ model WordListCategory {
   @@index([userId])
   @@index([dictionaryId])
   @@index([parentId])
+  @@index([isSystem])
   @@map("word_list_categories")
 }
 
 model WordList {
-  id          Int     @id @default(autoincrement())
-  categoryId  Int     @map("category_id")
-  title       String  @db.VarChar(128)
-  description String? @db.Text
-  wordCount   Int     @default(0) @map("word_count")
-  position    Int     @default(1)
+  id           Int     @id @default(autoincrement())
+  categoryId   Int     @map("category_id")
+  sourceListId Int?    @map("source_list_id")
+  slug         String? @unique @db.VarChar(64)
+  title        String  @db.VarChar(128)
+  description  String? @db.Text
+  wordCount    Int     @default(0) @map("word_count")
+  position     Int     @default(1)
+  isPublished  Boolean @default(true) @map("is_published")
 
-  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-  category  WordListCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  items     WordListItem[]
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  category   WordListCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  sourceList WordList?        @relation("WordListCopies", fields: [sourceListId], references: [id], onDelete: SetNull)
+  copies     WordList[]       @relation("WordListCopies")
+  items      WordListItem[]
 
   @@index([categoryId])
+  @@index([sourceListId])
   @@map("word_lists")
 }
 

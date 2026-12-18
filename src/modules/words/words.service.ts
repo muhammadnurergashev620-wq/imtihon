@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../config/database/prisma.service';
 import { CreateWordDto } from './dto/create-word.dto';
 import { QueryWordDto } from './dto/query-word.dto';
@@ -23,9 +24,11 @@ export class WordsService {
 
   async findAll(query: QueryWordDto) {
     const { page, limit } = query;
-    const where = {
+    const where: Prisma.WordWhereInput = {
       dictionaryId: query.dictionaryId,
+      partOfSpeechId: query.partOfSpeechId,
       normalizedValue: query.search ? { contains: query.search.trim().toLowerCase() } : undefined,
+      meanings: query.domainId ? { some: { domains: { some: { domainId: query.domainId } } } } : undefined,
     };
     const [data, total] = await this.db.$transaction([
       this.db.word.findMany({

@@ -15,6 +15,7 @@
     "start:prod": "node dist/src/main",
     "lint": "eslint \"{src,prisma}/**/*.ts\" --max-warnings 0",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "seed:system-lists": "tsx prisma/seed-system-lists.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

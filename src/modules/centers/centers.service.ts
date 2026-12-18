@@ -1,10 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client';
-import { RequestUser } from '../../common/decorator/current-user.decorator';
 import { Roles } from '../../common/enum';
 import { PrismaService } from '../../config/database/prisma.service';
-import { Crypt } from '../../infrastructure/lib/Crypt';
-import { CreateCenterAdminDto } from './dto/create-center-admin.dto';
 import { CreateCenterDto } from './dto/create-center.dto';
 import { QueryCenterDto } from './dto/query-center.dto';
 import { UpdateCenterDto } from './dto/update-center.dto';
@@ -41,15 +38,11 @@ export class CentersService {
       ...center,
       students: this.countRole(counts, center.id, Roles.STUDENT),
       teachers: this.countRole(counts, center.id, Roles.TEACHER),
-      admins: this.countRole(counts, center.id, Roles.CENTER_ADMIN),
     }));
     return { data, total };
   }
 
-  async findOne(actor: RequestUser, id: number) {
-    if (actor.role === Roles.CENTER_ADMIN && actor.centerId !== id) {
-      throw new NotFoundException('Center not found');
-    }
+  async findOne(id: number) {
     const center = await this.db.learningCenter.findUnique({ where: { id } });
     if (!center) {
       throw new NotFoundException('Center not found');
@@ -63,21 +56,16 @@ export class CentersService {
       ...center,
       students: this.countRole(counts, id, Roles.STUDENT),
       teachers: this.countRole(counts, id, Roles.TEACHER),
-      admins: this.countRole(counts, id, Roles.CENTER_ADMIN),
     };
   }
 
-  async update(actor: RequestUser, id: number, dto: UpdateCenterDto) {
-    await this.findOne(actor, id);
-    const data = { ...dto };
-    if (actor.role === Roles.CENTER_ADMIN) {
-      delete data.isActive;
-    }
-    return this.db.learningCenter.update({ where: { id }, data });
+  async update(id: number, dto: UpdateCenterDto) {
+    await this.findOne(id);
+    return this.db.learningCenter.update({ where: { id }, data: dto });
   }
 
-  async remove(actor: RequestUser, id: number) {
-    await this.findOne(actor, id);
+  async remove(id: number) {
+    await this.findOne(id);
     const users = await this.db.user.count({ where: { centerId: id } });
     if (users > 0) {
       throw new ConflictException(
@@ -87,44 +75,8 @@ export class CentersService {
     return this.db.learningCenter.delete({ where: { id } });
   }
 
-  async findAdmins(actor: RequestUser, id: number) {
-    await this.findOne(actor, id);
-    return this.db.user.findMany({
-      where: { centerId: id, role: Roles.CENTER_ADMIN },
-      orderBy: { id: 'asc' },
-    });
-  }
-
-  async createAdmin(actor: RequestUser, id: number, dto: CreateCenterAdminDto) {
-    await this.findOne(actor, id);
-    const exists = await this.db.user.findUnique({ where: { username: dto.username } });
-    if (exists) {
-      throw new ConflictException('Username is already taken');
-    }
-    return this.db.user.create({
-      data: {
-        ...dto,
-        birthDate: new Date(dto.birthDate),
-        password: await Crypt.hash(dto.password),
-        role: Roles.CENTER_ADMIN,
-        centerId: id,
-      },
-    });
-  }
-
-  async removeAdmin(actor: RequestUser, id: number, userId: number) {
-    await this.findOne(actor, id);
-    const admin = await this.db.user.findFirst({
-      where: { id: userId, centerId: id, role: Roles.CENTER_ADMIN },
-    });
-    if (!admin) {
-      throw new NotFoundException('Center admin not found');
-    }
-    return this.db.user.delete({ where: { id: userId } });
-  }
-
-  async findMembers(actor: RequestUser, id: number, role: Roles, query: QueryCenterDto) {
-    await this.findOne(actor, id);
+  async findMembers(id: number, role: Roles, query: QueryCenterDto) {
+    await this.findOne(id);
     const { page, limit } = query;
     const where: Prisma.UserWhereInput = { centerId: id, role };
     if (query.search) {

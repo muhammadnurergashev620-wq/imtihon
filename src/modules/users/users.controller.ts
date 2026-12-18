@@ -29,7 +29,7 @@ import { UsersService } from './users.service';
 @ApiTags('Users')
 @ApiBearerAuth()
 @UseGuards(AuthGuard, RolesGuard)
-@AccessRoles(Roles.ADMIN, Roles.CENTER_ADMIN)
+@AccessRoles(Roles.ADMIN)
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

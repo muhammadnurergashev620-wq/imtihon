@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { UserId } from '../../common/decorator/current-user.decorator';
+import { CurrentUser, type RequestUser } from '../../common/decorator/current-user.decorator';
 import { AuthGuard } from '../../common/guard/jwt-auth.guard';
 import { RolesGuard } from '../../common/guard/roles.guard';
 import { CreateWordListCategoryDto } from './dto/create-word-list-category.dto';
@@ -27,31 +27,31 @@ export class WordListCategoriesController {
   constructor(private readonly wordListCategoriesService: WordListCategoriesService) {}
 
   @Post()
-  create(@UserId() userId: number, @Body() dto: CreateWordListCategoryDto) {
-    return this.wordListCategoriesService.create(userId, dto);
+  create(@CurrentUser() actor: RequestUser, @Body() dto: CreateWordListCategoryDto) {
+    return this.wordListCategoriesService.create(actor, dto);
   }
 
   @Get()
-  findAll(@UserId() userId: number, @Query() query: QueryWordListCategoryDto) {
-    return this.wordListCategoriesService.findAll(userId, query);
+  findAll(@CurrentUser() actor: RequestUser, @Query() query: QueryWordListCategoryDto) {
+    return this.wordListCategoriesService.findAll(actor, query);
   }
 
   @Get(':id')
-  findOne(@UserId() userId: number, @Param('id', ParseIntPipe) id: number) {
-    return this.wordListCategoriesService.findOne(userId, id);
+  findOne(@CurrentUser() actor: RequestUser, @Param('id', ParseIntPipe) id: number) {
+    return this.wordListCategoriesService.findOne(actor, id);
   }
 
   @Patch(':id')
   update(
-    @UserId() userId: number,
+    @CurrentUser() actor: RequestUser,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateWordListCategoryDto,
   ) {
-    return this.wordListCategoriesService.update(userId, id, dto);
+    return this.wordListCategoriesService.update(actor, id, dto);
   }
 
   @Delete(':id')
-  remove(@UserId() userId: number, @Param('id', ParseIntPipe) id: number) {
-    return this.wordListCategoriesService.remove(userId, id);
+  remove(@CurrentUser() actor: RequestUser, @Param('id', ParseIntPipe) id: number) {
+    return this.wordListCategoriesService.remove(actor, id);
   }
 }

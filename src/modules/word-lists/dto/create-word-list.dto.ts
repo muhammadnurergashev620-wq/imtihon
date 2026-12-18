@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 
 export class CreateWordListDto {
   @ApiProperty({ example: 1 })
@@ -21,4 +29,16 @@ export class CreateWordListDto {
   @IsOptional()
   @IsInt()
   position?: number;
+
+  @ApiPropertyOptional({ example: 'pets', description: 'System lists only' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  @Matches(/^[a-z0-9-]+$/, { message: 'slug may contain only a-z, 0-9 and "-"' })
+  slug?: string;
+
+  @ApiPropertyOptional({ description: 'System lists only: hidden from users when false' })
+  @IsOptional()
+  @IsBoolean()
+  isPublished?: boolean;
 }

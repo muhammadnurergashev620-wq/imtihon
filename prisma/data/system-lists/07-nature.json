@@ -1,0 +1,45 @@
+{
+  "slug": "nature",
+  "title": "Tabiat",
+  "icon": "🌳",
+  "cefrLevel": "a1",
+  "position": 7,
+  "description": "Tabiat va landshaft haqidagi so'zlar.",
+  "lists": [
+    {
+      "slug": "nature-and-landscape",
+      "title": "Tabiat va landshaft",
+      "description": "Tog'lar, daryolar, o'simliklar va osmon.",
+      "words": [
+        { "value": "nature", "pos": "noun", "uz": "tabiat", "meaning": "plants, animals, land and sea, not made by people", "example": "I love walking in nature." },
+        { "value": "mountain", "pos": "noun", "uz": "tog'", "meaning": "a very high hill", "example": "We climbed the mountain." },
+        { "value": "hill", "pos": "noun", "uz": "tepalik", "meaning": "a high area of land, lower than a mountain", "example": "The house is on a hill." },
+        { "value": "river", "pos": "noun", "uz": "daryo", "meaning": "a large natural stream of water", "example": "The Amu Darya is a long river." },
+        { "value": "lake", "pos": "noun", "uz": "ko'l", "meaning": "a large area of water with land around it", "example": "We swam in the lake." },
+        { "value": "sea", "pos": "noun", "uz": "dengiz", "meaning": "a large area of salt water", "example": "The sea is calm today." },
+        { "value": "ocean", "pos": "noun", "uz": "okean", "meaning": "a very large sea", "example": "The Pacific is the biggest ocean." },
+        { "value": "forest", "pos": "noun", "uz": "o'rmon", "meaning": "a large area with many trees", "example": "Bears live in the forest." },
+        { "value": "desert", "pos": "noun", "uz": "cho'l", "meaning": "a dry area with sand and few plants", "example": "Camels live in the desert." },
+        { "value": "field", "pos": "noun", "uz": "dala", "meaning": "an open area of land for crops or animals", "example": "The cows are in the field." },
+        { "value": "valley", "pos": "noun", "uz": "vodiy", "meaning": "low land between hills or mountains", "example": "The Fergana Valley is very green." },
+        { "value": "island", "pos": "noun", "uz": "orol", "meaning": "land with water all around it", "example": "They live on an island." },
+        { "value": "beach", "pos": "noun", "uz": "plyaj", "meaning": "an area of sand next to the sea", "example": "We played on the beach." },
+        { "value": "waterfall", "pos": "noun", "uz": "sharshara", "meaning": "water falling from a high place", "example": "The waterfall is beautiful." },
+        { "value": "stone", "pos": "noun", "uz": "tosh", "meaning": "a small piece of rock", "example": "He threw a stone into the water." },
+        { "value": "sand", "pos": "noun", "uz": "qum", "meaning": "very small grains of rock on beaches and deserts", "example": "The children play in the sand." },
+        { "value": "tree", "pos": "noun", "uz": "daraxt", "meaning": "a tall plant with a trunk and branches", "example": "There is a big tree in our yard." },
+        { "value": "flower", "pos": "noun", "uz": "gul", "meaning": "the coloured part of a plant", "example": "She gave me a flower." },
+        { "value": "grass", "pos": "noun", "uz": "o't (maysa)", "meaning": "a common green plant that covers the ground", "example": "Don't walk on the grass." },
+        { "value": "leaf", "pos": "noun", "uz": "barg", "meaning": "a flat green part of a plant", "example": "The leaves turn yellow in autumn." },
+        { "value": "plant", "pos": "noun", "uz": "o'simlik", "meaning": "a living thing that grows in soil", "example": "Water the plants every day." },
+        { "value": "sky", "pos": "noun", "uz": "osmon", "meaning": "the space above the earth", "example": "The sky is blue." },
+        { "value": "sun", "pos": "noun", "uz": "quyosh", "meaning": "the star that gives us light and heat", "example": "The sun is shining." },
+        { "value": "moon", "pos": "noun", "uz": "oy (osmondagi)", "meaning": "the round object that shines in the night sky", "example": "The moon is full tonight." },
+        { "value": "star", "pos": "noun", "uz": "yulduz", "meaning": "a bright point of light in the night sky; a shape with points", "example": "The stars shine at night." },
+        { "value": "earth", "pos": "noun", "uz": ["yer", "Yer sayyorasi"], "meaning": "the planet we live on; soil", "example": "The Earth goes around the Sun." },
+        { "value": "air", "pos": "noun", "uz": "havo", "meaning": "the gas we breathe", "example": "The mountain air is fresh." },
+        { "value": "fire", "pos": "noun", "uz": "olov", "meaning": "flames and heat from something burning", "example": "Don't play with fire." }
+      ]
+    }
+  ]
+}

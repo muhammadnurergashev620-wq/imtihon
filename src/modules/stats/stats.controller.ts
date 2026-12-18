@@ -15,20 +15,16 @@ import { StatsService } from './stats.service';
 export class StatsController {
   constructor(private readonly statsService: StatsService) {}
 
-  @AccessRoles(Roles.ADMIN, Roles.CENTER_ADMIN)
+  @AccessRoles(Roles.ADMIN)
   @Get('overview')
-  overview(@CurrentUser() actor: RequestUser, @Query() query: QueryStatsDto) {
-    return this.statsService.overview(actor, query);
+  overview(@Query() query: QueryStatsDto) {
+    return this.statsService.overview(query);
   }
 
-  @AccessRoles(Roles.ADMIN, Roles.CENTER_ADMIN)
+  @AccessRoles(Roles.ADMIN)
   @Get('centers/:id')
-  centerStats(
-    @CurrentUser() actor: RequestUser,
-    @Param('id', ParseIntPipe) id: number,
-    @Query() query: QueryStatsDto,
-  ) {
-    return this.statsService.centerStats(actor, id, query);
+  centerStats(@Param('id', ParseIntPipe) id: number, @Query() query: QueryStatsDto) {
+    return this.statsService.centerStats(id, query);
   }
 
   @Get('me')
@@ -48,7 +44,7 @@ export class StatsController {
     return this.statsService.teacherStudents(actor);
   }
 
-  @AccessRoles(Roles.ADMIN, Roles.CENTER_ADMIN, Roles.TEACHER)
+  @AccessRoles(Roles.ADMIN, Roles.TEACHER)
   @Get('students/:id')
   studentById(@CurrentUser() actor: RequestUser, @Param('id', ParseIntPipe) id: number) {
     return this.statsService.studentById(actor, id);

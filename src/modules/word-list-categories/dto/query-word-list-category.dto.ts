@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator';
 
 export class QueryWordListCategoryDto {
   @ApiPropertyOptional({ example: 1 })
@@ -23,4 +23,10 @@ export class QueryWordListCategoryDto {
   @Type(() => Number)
   @IsInt()
   dictionaryId?: number;
+
+  @ApiPropertyOptional({ description: 'true: system categories (SUPERADMIN/ADMIN only)' })
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  isSystem?: boolean;
 }

@@ -38,7 +38,6 @@ async function main() {
   const roles = [
     { title: 'SUPERADMIN', description: 'Full access' },
     { title: 'ADMIN', description: 'Manages users, centers and dictionaries' },
-    { title: 'CENTER_ADMIN', description: 'Manages teachers and students of one center' },
     { title: 'TEACHER', description: 'Edits words and sees own students' },
     { title: 'STUDENT', description: 'Learns words' },
   ];
@@ -49,11 +48,8 @@ async function main() {
   const permissions = [
     { resource: 'users', action: 'manage', roles: ['ADMIN'] },
     { resource: 'centers', action: 'manage', roles: ['ADMIN'] },
-    { resource: 'center', action: 'read', roles: ['ADMIN', 'CENTER_ADMIN'] },
-    { resource: 'center', action: 'update', roles: ['ADMIN', 'CENTER_ADMIN'] },
-    { resource: 'center-users', action: 'manage', roles: ['ADMIN', 'CENTER_ADMIN'] },
-    { resource: 'stats', action: 'read', roles: ['ADMIN', 'CENTER_ADMIN'] },
-    { resource: 'dictionary', action: 'read', roles: ['ADMIN', 'CENTER_ADMIN', 'TEACHER', 'STUDENT'] },
+    { resource: 'stats', action: 'read', roles: ['ADMIN'] },
+    { resource: 'dictionary', action: 'read', roles: ['ADMIN', 'TEACHER', 'STUDENT'] },
     { resource: 'dictionary', action: 'manage', roles: ['ADMIN', 'TEACHER'] },
     { resource: 'teacher-stats', action: 'read', roles: ['TEACHER'] },
     { resource: 'progress', action: 'manage', roles: ['TEACHER', 'STUDENT'] },

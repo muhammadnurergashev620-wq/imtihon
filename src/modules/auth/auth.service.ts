@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -11,33 +10,14 @@ import { Crypt } from '../../infrastructure/lib/Crypt';
 import { Token } from '../../infrastructure/lib/Token';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
 
 const USER_PANEL_ROLES: string[] = [Roles.STUDENT, Roles.TEACHER];
-const ADMIN_PANEL_ROLES: string[] = [Roles.SUPERADMIN, Roles.ADMIN, Roles.CENTER_ADMIN, Roles.TEACHER];
+const ADMIN_PANEL_ROLES: string[] = [Roles.SUPERADMIN, Roles.ADMIN, Roles.TEACHER];
 
 @Injectable()
 export class AuthService {
   constructor(private readonly db: PrismaService) {}
-
-  async register(dto: RegisterDto) {
-    const exists = await this.db.user.findUnique({ where: { username: dto.username } });
-    if (exists) {
-      throw new ConflictException('Username is already taken');
-    }
-    const user = await this.db.user.create({
-      data: {
-        ...dto,
-        birthDate: new Date(dto.birthDate),
-        password: await Crypt.hash(dto.password),
-        role: Roles.STUDENT,
-        lastLoginAt: new Date(),
-        student: { create: { rating: 0 } },
-      },
-    });
-    return this.createResponse(user);
-  }
 
   login(dto: LoginDto) {
     return this.checkAndLogin(dto, USER_PANEL_ROLES, 'Admin accounts must sign in to the admin panel');

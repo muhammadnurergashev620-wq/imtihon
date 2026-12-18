@@ -1,0 +1,67 @@
+{
+  "slug": "colors-and-shapes",
+  "title": "Ranglar va shakllar",
+  "icon": "🎨",
+  "cefrLevel": "a1",
+  "position": 3,
+  "description": "Ranglar, shakllar va o'lchamlarni ifodalovchi so'zlar.",
+  "lists": [
+    {
+      "slug": "colors",
+      "title": "Ranglar",
+      "description": "Asosiy ranglar va ularning tuslari.",
+      "words": [
+        { "value": "colour", "pos": "noun", "uz": "rang", "meaning": "red, blue, green etc.", "example": "What colour is your car?" },
+        { "value": "red", "pos": "adjective", "uz": "qizil", "meaning": "the colour of blood", "example": "She has a red dress." },
+        { "value": "blue", "pos": "adjective", "uz": "ko'k", "meaning": "the colour of a clear sky", "example": "The sky is blue." },
+        { "value": "green", "pos": "adjective", "uz": "yashil", "meaning": "the colour of grass", "example": "The leaves are green." },
+        { "value": "yellow", "pos": "adjective", "uz": "sariq", "meaning": "the colour of a lemon", "example": "I have a yellow pencil." },
+        { "value": "black", "pos": "adjective", "uz": "qora", "meaning": "the colour of the night sky", "example": "He wears black shoes." },
+        { "value": "white", "pos": "adjective", "uz": "oq", "meaning": "the colour of snow", "example": "Snow is white." },
+        { "value": "grey", "pos": "adjective", "uz": "kulrang", "meaning": "a colour between black and white", "example": "The sky is grey today." },
+        { "value": "brown", "pos": "adjective", "uz": "jigarrang", "meaning": "the colour of chocolate", "example": "She has brown eyes." },
+        { "value": "orange", "pos": "adjective", "uz": "to'q sariq", "meaning": "a colour between red and yellow", "example": "I like orange flowers." },
+        { "value": "pink", "pos": "adjective", "uz": "pushti", "meaning": "a pale red colour", "example": "The baby has a pink hat." },
+        { "value": "purple", "pos": "adjective", "uz": "binafsha", "meaning": "a colour between red and blue", "example": "Purple is my favourite colour." },
+        { "value": "light blue", "pos": "adjective", "uz": "havorang", "meaning": "a pale blue colour", "example": "He has a light blue shirt." },
+        { "value": "dark", "pos": "adjective", "uz": "to'q", "meaning": "close to black in colour", "example": "She wears a dark green coat." },
+        { "value": "light", "pos": "adjective", "uz": "och", "meaning": "pale in colour", "example": "I want a light grey sofa." },
+        { "value": "gold", "pos": "adjective", "uz": "tilla rang", "meaning": "the colour of gold", "example": "She has a gold ring.", "review": true },
+        { "value": "silver", "pos": "adjective", "uz": "kumush rang", "meaning": "the colour of silver", "example": "My phone is silver.", "review": true },
+        { "value": "colourful", "pos": "adjective", "uz": "rang-barang", "meaning": "having many bright colours", "example": "The market is very colourful." },
+        { "value": "bright", "pos": "adjective", "uz": "yorqin", "meaning": "strong and clear in colour", "example": "She likes bright colours." },
+        { "value": "rainbow", "pos": "noun", "uz": "kamalak", "meaning": "an arc of colours in the sky after rain", "example": "Look, a rainbow!" }
+      ]
+    },
+    {
+      "slug": "shapes-and-sizes",
+      "title": "Shakllar va o'lchamlar",
+      "description": "Geometrik shakllar va o'lchamni bildiruvchi so'zlar.",
+      "words": [
+        { "value": "shape", "pos": "noun", "uz": "shakl", "meaning": "the outer form of something", "example": "What shape is it?" },
+        { "value": "circle", "pos": "noun", "uz": "doira", "meaning": "a round flat shape", "example": "Draw a circle." },
+        { "value": "square", "pos": "noun", "uz": "kvadrat", "meaning": "a shape with four equal sides", "example": "The table is a square." },
+        { "value": "triangle", "pos": "noun", "uz": "uchburchak", "meaning": "a shape with three sides", "example": "A triangle has three corners." },
+        { "value": "rectangle", "pos": "noun", "uz": "to'rtburchak", "meaning": "a shape with four sides and four right angles", "example": "A door is a rectangle." },
+        { "value": "star", "pos": "noun", "uz": "yulduz", "meaning": "a bright point of light in the night sky; a shape with points", "example": "Draw a star on the card." },
+        { "value": "heart", "pos": "noun", "uz": "yurak", "meaning": "the organ that pumps blood", "example": "She drew a red heart." },
+        { "value": "line", "pos": "noun", "uz": "chiziq", "meaning": "a long thin mark", "example": "Draw a straight line." },
+        { "value": "round", "pos": "adjective", "uz": "dumaloq", "meaning": "shaped like a circle or ball", "example": "We have a round table." },
+        { "value": "straight", "pos": "adjective", "uz": "to'g'ri", "meaning": "not bent or curved", "example": "Walk in a straight line." },
+        { "value": "size", "pos": "noun", "uz": "o'lcham", "meaning": "how big or small something is", "example": "What size are your shoes?" },
+        { "value": "big", "pos": "adjective", "uz": "katta", "meaning": "large in size", "example": "They live in a big house." },
+        { "value": "small", "pos": "adjective", "uz": "kichik", "meaning": "little in size", "example": "I have a small dog." },
+        { "value": "huge", "pos": "adjective", "uz": "ulkan", "meaning": "very big", "example": "The elephant is huge." },
+        { "value": "tiny", "pos": "adjective", "uz": "jajji", "meaning": "very small", "example": "The ant is tiny." },
+        { "value": "long", "pos": "adjective", "uz": "uzun", "meaning": "having a great length", "example": "She has long hair." },
+        { "value": "short", "pos": "adjective", "uz": ["qisqa", "past bo'yli"], "meaning": "not long; not tall", "example": "It was a short film." },
+        { "value": "wide", "pos": "adjective", "uz": "keng", "meaning": "large from one side to the other", "example": "The river is very wide." },
+        { "value": "narrow", "pos": "adjective", "uz": "tor", "meaning": "small from one side to the other", "example": "This street is narrow." },
+        { "value": "high", "pos": "adjective", "uz": "baland", "meaning": "a long way above the ground", "example": "The mountain is very high." },
+        { "value": "low", "pos": "adjective", "uz": "past", "meaning": "close to the ground", "example": "The table is low." },
+        { "value": "thick", "pos": "adjective", "uz": "qalin", "meaning": "having a large distance between two sides", "example": "This is a thick book." },
+        { "value": "thin", "pos": "adjective", "uz": "yupqa", "meaning": "having a small distance between two sides", "example": "Cut the bread into thin pieces." }
+      ]
+    }
+  ]
+}
