@@ -36,6 +36,47 @@ enum LearningStatus {
   @@map("learning_status")
 }
 
+enum GameKind {
+  blitz
+  guess
+
+  @@map("game_kind_enum")
+}
+
+enum DuelMode {
+  friend
+  ranked
+  practice
+
+  @@map("duel_mode_enum")
+}
+
+enum DuelStatus {
+  waiting
+  running
+  finished
+  cancelled
+
+  @@map("duel_status_enum")
+}
+
+enum DuelZone {
+  head
+  body
+  miss
+
+  @@map("duel_zone_enum")
+}
+
+enum LiveGameStatus {
+  lobby
+  running
+  finished
+  cancelled
+
+  @@map("live_game_status_enum")
+}
+
 enum Gender {
   male
   female
@@ -87,6 +128,15 @@ model User {
   wordListCategories WordListCategory[]
   wordProgress       UserWordProgress[]
   studyEvents        StudyEvent[]
+  gameResults        GameResult[]
+  hostedLiveGames    LiveGame[]
+  liveGamePlayers    LiveGamePlayer[]
+  liveGameAnswers    LiveGameAnswer[]
+  duelMatches1       DuelMatch[]        @relation("DuelPlayer1")
+  duelMatches2       DuelMatch[]        @relation("DuelPlayer2")
+  duelWins           DuelMatch[]        @relation("DuelWinner")
+  duelShots          DuelShot[]
+  duelStats          DuelStats?
 
   @@index([centerId, role])
   @@map("users")
@@ -279,6 +329,8 @@ model Word {
   listItems      WordListItem[]
   progress       UserWordProgress[]
   studyEvents    StudyEvent[]
+  liveAnswers    LiveGameAnswer[]
+  duelRounds     DuelRound[]
 
   @@unique([dictionaryId, partOfSpeechId, normalizedValue])
   @@index([dictionaryId])
@@ -310,6 +362,7 @@ model Meaning {
   incomingRelations MeaningRelation[] @relation("MeaningRelationTarget")
 
   @@index([wordId])
+  @@index([cefrLevel, wordId])
   @@index([normalizedValue(ops: raw("gin_trgm_ops"))], type: Gin, map: "meanings_normalized_value_trgm_idx")
   @@map("meanings")
 }
@@ -552,6 +605,7 @@ model WordList {
   wordCount    Int     @default(0) @map("word_count")
   position     Int     @default(1)
   isPublished  Boolean @default(true) @map("is_published")
+  isMistakes   Boolean @default(false) @map("is_mistakes")
 
   createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -579,9 +633,10 @@ model WordListItem {
 }
 
 model UserWordProgress {
-  userId Int            @map("user_id")
-  wordId Int            @map("word_id")
-  status LearningStatus @default(new)
+  userId        Int            @map("user_id")
+  wordId        Int            @map("word_id")
+  status        LearningStatus @default(new)
+  correctStreak Int            @default(0) @map("correct_streak")
 
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -606,4 +661,163 @@ model StudyEvent {
   @@index([userId, createdAt])
   @@index([wordId])
   @@map("study_events")
+}
+
+model GameResult {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  game         GameKind
+  score        Int
+  correctCount Int      @map("correct_count")
+  wrongCount   Int      @map("wrong_count")
+  durationSec  Int      @map("duration_sec")
+  ratingAdded  Int      @default(0) @map("rating_added")
+  settings     Json
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, game, createdAt])
+  @@index([game, createdAt])
+  @@map("game_results")
+}
+
+model LiveGame {
+  id         Int            @id @default(autoincrement())
+  hostId     Int            @map("host_id")
+  code       String         @db.VarChar(6)
+  title      String?        @db.VarChar(128)
+  settings   Json
+  status     LiveGameStatus @default(lobby)
+  startedAt  DateTime?      @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime?      @map("finished_at") @db.Timestamptz(3)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  host    User             @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  players LiveGamePlayer[]
+  answers LiveGameAnswer[]
+
+  @@index([hostId, createdAt])
+  @@index([code, status])
+  @@map("live_games")
+}
+
+model LiveGamePlayer {
+  gameId       Int  @map("game_id")
+  userId       Int  @map("user_id")
+  score        Int  @default(0)
+  correctCount Int  @default(0) @map("correct_count")
+  rank         Int?
+
+  game LiveGame @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, userId])
+  @@index([userId])
+  @@map("live_game_players")
+}
+
+model LiveGameAnswer {
+  gameId        Int     @map("game_id")
+  userId        Int     @map("user_id")
+  questionIndex Int     @map("question_index")
+  wordId        Int     @map("word_id")
+  isCorrect     Boolean @map("is_correct")
+  ms            Int
+  points        Int
+
+  game LiveGame @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, userId, questionIndex])
+  @@index([userId])
+  @@index([wordId])
+  @@map("live_game_answers")
+}
+
+/// "Kamonchilar dueli": one match of two players (player2 is null in a practice match against the bot).
+model DuelMatch {
+  id         Int        @id @default(autoincrement())
+  mode       DuelMode
+  level      String?    @db.VarChar(2)
+  /// source, direction, questionCount, seconds, answerRule
+  settings   Json
+  player1Id  Int        @map("player1_id")
+  player2Id  Int?       @map("player2_id")
+  winnerId   Int?       @map("winner_id")
+  p1Hp       Int        @default(10) @map("p1_hp")
+  p2Hp       Int        @default(10) @map("p2_hp")
+  /// Trophy change of each player (ranked only), for the weekly leaderboard.
+  p1Trophies Int        @default(0) @map("p1_trophies")
+  p2Trophies Int        @default(0) @map("p2_trophies")
+  /// Per player: right answers, shots, hits, head shots, fastest answer, mistakes.
+  summary    Json?
+  status     DuelStatus @default(waiting)
+  startedAt  DateTime?  @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime?  @map("finished_at") @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  player1 User        @relation("DuelPlayer1", fields: [player1Id], references: [id], onDelete: Cascade)
+  player2 User?       @relation("DuelPlayer2", fields: [player2Id], references: [id], onDelete: SetNull)
+  winner  User?       @relation("DuelWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  rounds  DuelRound[]
+  shots   DuelShot[]
+
+  @@index([player1Id, createdAt])
+  @@index([player2Id, createdAt])
+  @@index([status, finishedAt])
+  @@map("duel_matches")
+}
+
+model DuelRound {
+  id                 Int      @id @default(autoincrement())
+  matchId            Int      @map("match_id")
+  index              Int
+  wordId             Int      @map("word_id")
+  /// null: nobody answered right, or the bot did.
+  firstCorrectUserId Int?     @map("first_correct_user_id")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  match DuelMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  word  Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, index])
+  @@index([wordId])
+  @@map("duel_rounds")
+}
+
+model DuelShot {
+  id         Int      @id @default(autoincrement())
+  matchId    Int      @map("match_id")
+  roundIndex Int      @map("round_index")
+  /// null: the bot shot.
+  shooterId  Int?     @map("shooter_id")
+  zone       DuelZone
+  damage     Int
+  aimMs      Int      @map("aim_ms")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  match   DuelMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  shooter User?     @relation(fields: [shooterId], references: [id], onDelete: SetNull)
+
+  @@index([matchId])
+  @@index([shooterId])
+  @@map("duel_shots")
+}
+
+model DuelStats {
+  userId    Int      @id @map("user_id")
+  trophies  Int      @default(0)
+  wins      Int      @default(0)
+  losses    Int      @default(0)
+  draws     Int      @default(0)
+  shots     Int      @default(0)
+  hits      Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([trophies])
+  @@map("duel_stats")
 }

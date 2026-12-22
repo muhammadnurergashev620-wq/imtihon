@@ -89,6 +89,7 @@ export class StatsService {
       averageMastered: students.length ? Math.round((totalMastered / students.length) * 10) / 10 : 0,
       mostActive: byActivity.slice(0, 5),
       leastActive: byActivity.reverse().slice(0, 5),
+      liveGames: await this.teacherLiveGames(actor.sub),
     };
   }
 
@@ -171,6 +172,7 @@ export class StatsService {
 
     const topStudents = await this.topStudents(userWhere);
     const centers = centerId ? undefined : await this.centersSummary();
+    const games = await this.gamesOverview(userWhere, from, to, days);
 
     return {
       period: { from: dayKey(from), to: dayKey(to) },
@@ -183,6 +185,7 @@ export class StatsService {
       activity,
       topStudents,
       centers,
+      games,
     };
   }
 
@@ -381,6 +384,60 @@ export class StatsService {
         items: listItems,
       },
       lastStudied,
+      games: await this.gamesOf(userId),
+    };
+  }
+
+  /** "O'yinlar" block of "Statistikam": games played, best score per game, last 5 games. */
+  private async gamesOf(userId: number) {
+    const [byGame, recent, live, duel] = await Promise.all([
+      this.db.gameResult.groupBy({ by: ['game'], where: { userId }, _max: { score: true }, _count: { _all: true } }),
+      this.db.gameResult.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 5 }),
+      this.db.liveGamePlayer.count({ where: { userId } }),
+      this.db.duelStats.findUnique({ where: { userId } }),
+    ]);
+    const duelGames = (duel?.wins ?? 0) + (duel?.losses ?? 0) + (duel?.draws ?? 0);
+    return {
+      played: byGame.reduce((sum, row) => sum + row._count._all, 0) + live + duelGames,
+      livePlayed: live,
+      duel: {
+        played: duelGames,
+        wins: duel?.wins ?? 0,
+        trophies: duel?.trophies ?? 0,
+        accuracy: duel?.shots ? Math.round((duel.hits / duel.shots) * 100) : 0,
+      },
+      best: Object.fromEntries(byGame.map((row) => [row.game, row._max.score ?? 0])),
+      recent: recent.map((row) => ({ id: row.id, game: row.game, score: row.score, createdAt: row.createdAt })),
+    };
+  }
+
+  /** Teacher: finished live games and the average share of right answers in them. */
+  private async teacherLiveGames(hostId: number) {
+    const where = { game: { hostId, status: 'finished' as const } };
+    const [games, answers, correct] = await Promise.all([
+      this.db.liveGame.count({ where: { hostId, status: 'finished' } }),
+      this.db.liveGameAnswer.count({ where }),
+      this.db.liveGameAnswer.count({ where: { ...where, isCorrect: true } }),
+    ]);
+    return { games, accuracy: answers ? Math.round((correct / answers) * 100) : 0 };
+  }
+
+  /** Games for the admin overview: total played, played in the period and by day. */
+  private async gamesOverview(userWhere: Prisma.UserWhereInput, from: Date, to: Date, days: string[]) {
+    const where = { user: userWhere };
+    const duelWhere = { status: 'finished' as const, player1: userWhere };
+    const [total, liveTotal, duelTotal, inRange] = await Promise.all([
+      this.db.gameResult.count({ where }),
+      this.db.liveGamePlayer.count({ where }),
+      this.db.duelMatch.count({ where: duelWhere }),
+      this.db.gameResult.findMany({ where: { ...where, createdAt: { gte: from, lte: to } }, select: { createdAt: true } }),
+    ]);
+    const byDay = countByDay(days, inRange.map((row) => row.createdAt));
+    return {
+      total: total + liveTotal + duelTotal,
+      duels: duelTotal,
+      inRange: inRange.length,
+      byDay: days.map((date) => ({ date, games: byDay.get(date) ?? 0 })),
     };
   }
 }

@@ -28,6 +28,9 @@ import { WordListsModule } from './modules/word-lists/word-lists.module';
 import { SystemWordListsModule } from './modules/system-word-lists/system-word-lists.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { CentersModule } from './modules/centers/centers.module';
+import { GamesModule } from './modules/games/games.module';
+import { DuelModule } from './modules/duel/duel.module';
+import { LiveGamesModule } from './modules/live-games/live-games.module';
 import { StatsModule } from './modules/stats/stats.module';
 
 @Module({
@@ -62,6 +65,9 @@ import { StatsModule } from './modules/stats/stats.module';
     ProgressModule,
     CentersModule,
     StatsModule,
+    GamesModule,
+    LiveGamesModule,
+    DuelModule,
   ],
 })
 export class AppModule {}

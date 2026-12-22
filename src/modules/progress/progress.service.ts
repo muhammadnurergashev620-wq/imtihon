@@ -1,18 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { LearningStatus } from '../../../generated/prisma/client';
 import { PrismaService } from '../../config/database/prisma.service';
+import { LearningService, MASTERED_STREAK } from './learning.service';
 import { QueryProgressDto } from './dto/query-progress.dto';
 import { UpdateProgressDto } from './dto/update-progress.dto';
 
-const POINTS: Record<LearningStatus, number> = {
-  new: 0,
-  learning: 2,
-  mastered: 10,
-};
-
 @Injectable()
 export class ProgressService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly learning: LearningService,
+  ) {}
 
   async findAll(userId: number, query: QueryProgressDto) {
     const { page, limit } = query;
@@ -52,13 +49,14 @@ export class ProgressService {
       return old;
     }
 
-    const points = await this.getPoints(userId, wordId, dto.status);
+    const points = await this.learning.firstTimePoints(userId, wordId, dto.status);
 
     const [progress] = await this.db.$transaction([
       this.db.userWordProgress.upsert({
         where: { userId_wordId: { userId, wordId } },
-        create: { userId, wordId, status: dto.status },
-        update: { status: dto.status },
+        // A manual "mastered" counts as a full streak; going back resets it.
+        create: { userId, wordId, status: dto.status, correctStreak: dto.status === 'mastered' ? MASTERED_STREAK : 0 },
+        update: { status: dto.status, correctStreak: dto.status === 'mastered' ? MASTERED_STREAK : 0 },
       }),
       this.db.studyEvent.create({
         data: { userId, wordId, fromStatus: old ? old.status : null, toStatus: dto.status },
@@ -69,17 +67,6 @@ export class ProgressService {
       }),
     ]);
     return progress;
-  }
-
-  private async getPoints(userId: number, wordId: number, status: LearningStatus) {
-    const points = POINTS[status];
-    if (!points) {
-      return 0;
-    }
-    const before = await this.db.studyEvent.findFirst({
-      where: { userId, wordId, toStatus: status },
-    });
-    return before ? 0 : points;
   }
 
   async remove(userId: number, wordId: number) {
